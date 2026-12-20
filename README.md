@@ -13,7 +13,7 @@ Ela lê e agrega o estado **já publicado** pelas fontes oficiais de monitoramen
 - **Upptime** dos repositórios `centralmacatuba/status` (serviços gerais e Mcraft) e `centralmacatuba/status-host` (HOST), via `.upptimerc.yml` e `history/*.yml` em `raw.githubusercontent.com`;
 - **WebSocket Monitor** (`websocket.centralmacatuba.qzz.io`, com réplica em `centralmacatuba.github.io/websocket-monitor`).
 
-Dado ausente, inválido ou desatualizado (amostra com mais de 45 minutos) é reportado como estado `unknown` com `stale: true` — nunca como indisponibilidade. Monitor intencionalmente desligado no WebSocket Monitor é reportado como `disabled`, sem `stale`, e não arrasta o estado geral. Quem decide como apresentar isso é o consumidor.
+Dado ausente ou inválido é reportado como estado `unknown` com `stale: true` — nunca como indisponibilidade. O frescor é por fonte: o WebSocket Monitor data cada checagem (`checkedAt`) e declara a validade da amostra (`staleAfterMs`), então amostra velha vira `unknown`/`stale`; o Upptime só registra mudança de estado, então o `lastUpdated` dele é exposto como `stateSince` (desde quando está neste estado) e um `up` antigo continua `operational` — idade, sozinha, não desatualiza. Se o workflow do Upptime parar, o estado congela: a vivacidade da fonte se confere à parte (resumo/gráficos diários, Actions). Monitor intencionalmente desligado no WebSocket Monitor é reportado como `disabled`, sem `stale`, e não arrasta o estado geral. Quem decide como apresentar isso é o consumidor.
 
 Esta SDK é separada do [`@centralmacatuba/api`](https://github.com/centralmacatuba/api-sdk), que é o cliente do contrato OpenAPI da API pública: o status não vem da API, e os dois pacotes versionam de forma independente.
 
@@ -113,7 +113,7 @@ const filtrados = filterServices(services, "forum"); // sem sensibilidade a acen
 | `filterServices(services, query)` | Filtro textual sem acentos |
 | Tipos | `ServiceState`, `PublicServiceStatus`, `UpptimeSite`, `StatusGroup`, `StatusFetchOptions`, `MonitorFetchOptions`, `MonitorService`, `MonitorStatusDocument` |
 
-Cada item de `PublicServiceStatus` traz `id`, `name`, `state`, `url`, `source`, `checkedAt`, `responseTimeMs`, `stale` e, quando aplicável, `uptimePercent` e `reason`. URLs injetadas no Upptime por secret nunca são expostas.
+Cada item de `PublicServiceStatus` traz `id`, `name`, `state`, `url`, `source`, `checkedAt` (última checagem, só no monitor), `stateSince` (desde quando neste estado, só no Upptime), `responseTimeMs`, `stale` e, quando aplicável, `uptimePercent` e `reason`. URLs injetadas no Upptime por secret nunca são expostas.
 
 ## Desenvolvimento
 

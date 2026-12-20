@@ -4,8 +4,15 @@
  * Leitura e agregação do estado público dos serviços da Central Macatuba a
  * partir das fontes já publicadas: Upptime (`centralmacatuba/status` e
  * `centralmacatuba/status-host`) e WebSocket Monitor. A SDK não sonda os
- * serviços diretamente; dado ausente ou desatualizado é reportado como
+ * serviços diretamente; dado ausente ou inválido é reportado como
  * `unknown` (com `stale: true`), nunca como indisponibilidade.
+ *
+ * Semântica de frescor por fonte: o WebSocket Monitor publica o instante de
+ * cada checagem (`checkedAt`) e a validade da amostra (`staleAfterMs`), então
+ * amostra velha vira `unknown`/`stale`. O Upptime só commita o histórico
+ * quando o estado muda: o `lastUpdated` dele é desde quando o serviço está
+ * neste estado (`stateSince`), não a última checagem — idade, sozinha, não
+ * torna um estado do Upptime desatualizado.
  */
 
 export type ServiceState = "operational" | "degraded" | "down" | "maintenance" | "unknown" | "disabled";
@@ -16,9 +23,12 @@ export interface PublicServiceStatus {
   state: ServiceState;
   url: string;
   source: string;
+  /** Instante da última checagem, quando a fonte o publica (WebSocket Monitor); `null` no Upptime. */
   checkedAt: string | null;
+  /** Desde quando o serviço está neste estado, quando a fonte o publica (Upptime); `null` no monitor. */
+  stateSince: string | null;
   responseTimeMs: number | null;
-  /** `true` quando a amostra está ausente, inválida ou velha demais para ser atual. */
+  /** `true` quando a amostra está ausente/inválida ou, em fonte com checagem datada, velha demais. */
   stale: boolean;
   uptimePercent?: number | null;
   reason?: string;
@@ -127,8 +137,13 @@ export function isMcraftUpptimeSite(site: UpptimeSite): boolean {
 }
 
 /**
- * Interpreta um `history/<slug>.yml` do Upptime. Amostra ausente, futura ou
- * com mais de 45 minutos vira `unknown` com `stale: true`.
+ * Interpreta um `history/<slug>.yml` do Upptime. O `lastUpdated` é a última
+ * mudança de estado (`stateSince`), não a última checagem: um `up` antigo
+ * significa "operacional desde então, sem mudança registrada", e não vira
+ * `unknown` só pela idade. Só timestamp ausente/inválido/futuro ou status
+ * não reconhecido vira `unknown` com `stale: true`. Se o workflow do Upptime
+ * parar, o estado congela — a vivacidade da fonte não é provada por este
+ * arquivo e deve ser conferida à parte (resumo/gráficos diários, Actions).
  */
 export function parseUpptimeHistory(
   document: string,
@@ -137,10 +152,10 @@ export function parseUpptimeHistory(
   now = Date.now(),
 ): PublicServiceStatus {
   const rawStatus = scalar(document, "status");
-  const checkedAt = scalar(document, "lastUpdated") ?? null;
-  const timestamp = checkedAt ? Date.parse(checkedAt) : Number.NaN;
+  const stateSince = scalar(document, "lastUpdated") ?? null;
+  const timestamp = stateSince ? Date.parse(stateSince) : Number.NaN;
   const responseTime = Number(scalar(document, "responseTime"));
-  const stale = !Number.isFinite(timestamp) || timestamp > now || now - timestamp > STALE_AFTER_MS;
+  const stale = !Number.isFinite(timestamp) || timestamp > now;
   const recognized: ServiceState | undefined =
     rawStatus === "up" ? "operational"
     : rawStatus === "down" ? "down"
@@ -154,11 +169,12 @@ export function parseUpptimeHistory(
     state,
     url: site.url,
     source,
-    checkedAt: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : checkedAt,
+    checkedAt: null,
+    stateSince: Number.isFinite(timestamp) ? new Date(timestamp).toISOString() : stateSince,
     responseTimeMs: Number.isFinite(responseTime) && responseTime >= 0 ? responseTime : null,
     stale,
     ...(state === "unknown"
-      ? { reason: recognized ? "dados desatualizados ou incompletos" : "status não reconhecido" }
+      ? { reason: recognized ? "histórico sem instante válido da última mudança de estado" : "status não reconhecido" }
       : {}),
   };
 }
@@ -223,7 +239,7 @@ async function fetchUpptimeSite(
   } catch (error) {
     return {
       id: site.id, name: site.name, state: "unknown", url: site.url, source,
-      checkedAt: null, responseTimeMs: null, stale: true,
+      checkedAt: null, stateSince: null, responseTimeMs: null, stale: true,
       reason: error instanceof Error ? error.message : "não foi possível consultar o histórico",
     };
   }
@@ -243,7 +259,7 @@ async function fetchUpptimeRepository(
       return [{
         id: `${prefix}:upptime-config`, name: "Nenhum monitor encontrado na configuração Upptime",
         state: "unknown", url: `https://github.com/${repository}`, source,
-        checkedAt: null, responseTimeMs: null, stale: true,
+        checkedAt: null, stateSince: null, responseTimeMs: null, stale: true,
         reason: "a lista sites do .upptimerc.yml está vazia ou não pôde ser interpretada",
       }];
     }
@@ -253,7 +269,7 @@ async function fetchUpptimeRepository(
     return [{
       id: `${prefix}:upptime-config`, name: "Configuração Upptime indisponível",
       state: "unknown", url: `https://github.com/${repository}`, source,
-      checkedAt: null, responseTimeMs: null, stale: true,
+      checkedAt: null, stateSince: null, responseTimeMs: null, stale: true,
       reason: error instanceof Error ? error.message : "não foi possível consultar .upptimerc.yml",
     }];
   }
@@ -439,6 +455,7 @@ export async function fetchMonitorServices(
       url: "https://websocket.centralmacatuba.qzz.io",
       source: "WebSocket Monitor",
       checkedAt: Number.isFinite(checked) ? new Date(checked).toISOString() : null,
+      stateSince: null,
       responseTimeMs: service.latencyMs,
       stale,
       ...(uptime24h?.uptime !== undefined ? { uptimePercent: uptime24h.uptime } : {}),
