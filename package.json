@@ -1,20 +1,31 @@
 {
+  "name": "@centralmacatuba/status",
+  "version": "0.1.0",
+  "description": "SDK em JavaScript e TypeScript para consultar o estado público dos serviços do projeto independente Central Macatuba (Upptime e WebSocket Monitor).",
+  "license": "MIT",
   "author": "Desenvolvedor EE <desenvolvedor.ee@desenvolvedoree.qzz.io> (https://desenvolvedoree.qzz.io)",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/centralmacatuba/status-sdk.git"
+  },
+  "homepage": "https://github.com/centralmacatuba/status-sdk#readme",
   "bugs": {
     "url": "https://github.com/centralmacatuba/status-sdk/issues"
   },
-  "description": "SDK em JavaScript e TypeScript para consultar o estado público dos serviços do projeto independente Central Macatuba (Upptime e WebSocket Monitor).",
-  "devDependencies": {
-    "@changesets/cli": "^3.1.0",
-    "@types/node": "^26.6.12",
-    "pkg-pr-new": "0.0.95",
-    "tsup": "^8.5.0",
-    "typescript": "^5.9.3",
-    "vitest": "^5.1.2"
-  },
-  "engines": {
-    "node": ">=18"
-  },
+  "keywords": [
+    "central-macatuba",
+    "centralmacatuba",
+    "macatuba",
+    "status",
+    "upptime",
+    "sdk",
+    "javascript",
+    "typescript"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "import": {
@@ -32,29 +43,14 @@
     "README.md",
     "LICENSE"
   ],
-  "homepage": "https://github.com/centralmacatuba/status-sdk#readme",
-  "keywords": [
-    "central-macatuba",
-    "centralmacatuba",
-    "macatuba",
-    "status",
-    "upptime",
-    "sdk",
-    "javascript",
-    "typescript"
-  ],
-  "license": "MIT",
-  "main": "./dist/index.cjs",
-  "module": "./dist/index.js",
-  "name": "@centralmacatuba/status",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
   "packageManager": "pnpm@12.12.1",
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/centralmacatuba/status-sdk.git"
   },
   "scripts": {
     "build": "tsup",
@@ -64,8 +60,12 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
-  "sideEffects": false,
-  "type": "module",
-  "types": "./dist/index.d.ts",
-  "version": "0.1.0"
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "@types/node": "^26.6.12",
+    "pkg-pr-new": "0.0.95",
+    "tsup": "^8.5.0",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  }
 }
