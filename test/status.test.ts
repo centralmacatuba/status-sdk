@@ -51,7 +51,7 @@ sites:
 describe("parseUpptimeHistory", () => {
   const site = { id: "example", name: "Example", url: "https://example.test" };
 
-  it("interpreta histórico e preserva o instante da última checagem", () => {
+  it("interpreta histórico e expõe lastUpdated como stateSince, não como checagem", () => {
     const parsed = parseUpptimeHistory(
       "url: https://example.test\nstatus: up\ncode: 200\nresponseTime: 143\nlastUpdated: 2026-12-06T11:58:00.000Z\n",
       site, "test", NOW,
@@ -59,17 +59,25 @@ describe("parseUpptimeHistory", () => {
     expect(parsed.state).toBe("operational");
     expect(parsed.stale).toBe(false);
     expect(parsed.responseTimeMs).toBe(143);
-    expect(parsed.checkedAt).toBe("2026-12-06T11:58:00.000Z");
+    expect(parsed.checkedAt).toBeNull();
+    expect(parsed.stateSince).toBe("2026-12-06T11:58:00.000Z");
   });
 
-  it("marca amostra antiga como unknown/stale, não como disponibilidade atual", () => {
+  it("estado antigo sem mudança continua válido: lastUpdated é mudança, não checagem", () => {
     const parsed = parseUpptimeHistory(
-      "status: up\nresponseTime: 100\nlastUpdated: 2026-12-06T10:00:00.000Z\n",
+      "status: up\nresponseTime: 100\nlastUpdated: 2026-11-06T10:00:00.000Z\n",
       site, "test", NOW,
     );
+    expect(parsed.state).toBe("operational");
+    expect(parsed.stale).toBe(false);
+    expect(parsed.stateSince).toBe("2026-11-06T10:00:00.000Z");
+  });
+
+  it("histórico sem lastUpdated válido vira unknown/stale", () => {
+    const parsed = parseUpptimeHistory("status: up\nresponseTime: 100\n", site, "test", NOW);
     expect(parsed.state).toBe("unknown");
     expect(parsed.stale).toBe(true);
-    expect(parsed.reason).toContain("desatualizados");
+    expect(parsed.reason).toContain("última mudança de estado");
   });
 
   it("marca amostra futura como unknown/stale", () => {
@@ -306,11 +314,11 @@ describe("agregação", () => {
   const services: PublicServiceStatus[] = [
     {
       id: "community-service", name: "Fórum", state: "operational",
-      url: "https://example.test", source: "test", checkedAt: null, responseTimeMs: null, stale: false,
+      url: "https://example.test", source: "test", checkedAt: null, stateSince: null, responseTimeMs: null, stale: false,
     },
     {
       id: "mcraft-p2p", name: "Mcraft P2P", state: "down",
-      url: "wss://example.test", source: "test", checkedAt: null, responseTimeMs: null, stale: false,
+      url: "wss://example.test", source: "test", checkedAt: null, stateSince: null, responseTimeMs: null, stale: false,
     },
   ];
 
