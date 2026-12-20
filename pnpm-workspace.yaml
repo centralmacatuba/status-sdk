@@ -1,0 +1,11 @@
+pmOnFail: ignore
+
+# Changes to workspace overrides and package metadata must regenerate the lockfile.
+
+allowBuilds:
+  esbuild: true
+
+overrides:
+  vite: ^6.4.6
+  esbuild: ^0.28.2
+  cross-spawn: ^7.1.2
