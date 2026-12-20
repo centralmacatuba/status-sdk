@@ -6,7 +6,7 @@
   "description": "SDK em JavaScript e TypeScript para consultar o estado público dos serviços do projeto independente Central Macatuba (Upptime e WebSocket Monitor).",
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
-    "@types/node": "^22.19.0",
+    "@types/node": "^26.6.12",
     "pkg-pr-new": "0.0.95",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
