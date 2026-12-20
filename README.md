@@ -13,7 +13,7 @@ Ela lê e agrega o estado **já publicado** pelas fontes oficiais de monitoramen
 - **Upptime** dos repositórios `centralmacatuba/status` (serviços gerais e Mcraft) e `centralmacatuba/status-host` (HOST), via `.upptimerc.yml` e `history/*.yml` em `raw.githubusercontent.com`;
 - **WebSocket Monitor** (`websocket.centralmacatuba.qzz.io`, com réplica em `centralmacatuba.github.io/websocket-monitor`).
 
-Dado ausente, inválido ou desatualizado (amostra com mais de 45 minutos) é reportado como estado `unknown` com `stale: true` — nunca como indisponibilidade. Quem decide como apresentar isso é o consumidor.
+Dado ausente, inválido ou desatualizado (amostra com mais de 45 minutos) é reportado como estado `unknown` com `stale: true` — nunca como indisponibilidade. Monitor intencionalmente desligado no WebSocket Monitor é reportado como `disabled`, sem `stale`, e não arrasta o estado geral. Quem decide como apresentar isso é o consumidor.
 
 Esta SDK é separada do [`@centralmacatuba/api`](https://github.com/centralmacatuba/api-sdk), que é o cliente do contrato OpenAPI da API pública: o status não vem da API, e os dois pacotes versionam de forma independente.
 

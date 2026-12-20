@@ -224,6 +224,49 @@ describe("WebSocket Monitor", () => {
     expect(services[1]).toMatchObject({ id: "eaglercraft-relay", state: "unknown", stale: true });
   });
 
+  it("aceita serviço disabled do monitor sem marcar stale", async () => {
+    const document = {
+      ...MONITOR_DOC,
+      services: [
+        ...MONITOR_DOC.services,
+        {
+          id: "minecraft-paper", name: "Minecraft Java (Paper)", status: "disabled",
+          statusReason: "disabled", lastCheckedAt: null, latencyMs: null, staleAfterMs: 900_000,
+        },
+      ],
+    };
+    expect(isMonitorStatusDocument(document)).toBe(true);
+    const fetchImpl = vi.fn(async () => jsonResponse(document)) as unknown as typeof fetch;
+    const services = await fetchMonitorServices({ fetch: fetchImpl, now: NOW });
+    expect(services[2]).toMatchObject({ id: "minecraft-paper", state: "disabled", stale: false });
+    expect(overallServiceState([services[0]!, services[2]!])).toBe("operational");
+    expect(overallServiceState([services[2]!])).toBe("disabled");
+  });
+
+  it("segue redirecionamento HTTPS da réplica do monitor", async () => {
+    const calls: string[] = [];
+    const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
+      const url = String(input);
+      calls.push(url);
+      if (url.startsWith("https://centralmacatuba.github.io")) {
+        return new Response(null, {
+          status: 301,
+          headers: { location: "https://websocket.centralmacatuba.qzz.io/data/status.json" },
+        });
+      }
+      return jsonResponse(MONITOR_DOC);
+    }) as unknown as typeof fetch;
+    const document = await fetchMonitorDocument("status", undefined, {
+      fetch: fetchImpl, now: NOW,
+      monitorBaseUrls: ["https://centralmacatuba.github.io/websocket-monitor/data"],
+    });
+    expect(document).toMatchObject({ schemaVersion: 1 });
+    expect(calls).toEqual([
+      "https://centralmacatuba.github.io/websocket-monitor/data/status.json",
+      "https://websocket.centralmacatuba.qzz.io/data/status.json",
+    ]);
+  });
+
   it("tenta a réplica quando a base principal falha", async () => {
     const calls: string[] = [];
     const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {

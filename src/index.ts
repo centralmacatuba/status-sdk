@@ -8,7 +8,7 @@
  * `unknown` (com `stale: true`), nunca como indisponibilidade.
  */
 
-export type ServiceState = "operational" | "degraded" | "down" | "maintenance" | "unknown";
+export type ServiceState = "operational" | "degraded" | "down" | "maintenance" | "unknown" | "disabled";
 
 export interface PublicServiceStatus {
   id: string;
@@ -167,6 +167,7 @@ async function fetchWithOptions(
   url: string,
   init: { headers: Record<string, string> },
   options: StatusFetchOptions,
+  followHttpsRedirects = false,
 ): Promise<Response> {
   const fetchImpl = options.fetch ?? globalThis.fetch;
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -179,7 +180,18 @@ async function fetchWithOptions(
     else signal.addEventListener("abort", onAbort, { once: true });
   }
   try {
-    return await fetchImpl(url, { ...init, redirect: "error", signal: controller.signal });
+    let current = url;
+    for (let redirects = 0; ; redirects++) {
+      const response = await fetchImpl(current, { ...init, redirect: "manual", signal: controller.signal });
+      const location = response.headers.get("location");
+      if (!followHttpsRedirects || ![301, 302, 303, 307, 308].includes(response.status) || !location) {
+        return response;
+      }
+      if (redirects >= 3) throw new Error("redirecionamentos demais");
+      const next = new URL(location, current);
+      if (next.protocol !== "https:") throw new Error("redirecionamento para fora de HTTPS");
+      current = next.toString();
+    }
   } finally {
     for (const signal of signals) signal.removeEventListener("abort", onAbort);
   }
@@ -349,6 +361,7 @@ export async function fetchMonitorDocument<T>(
         `${base}/${name}.json`,
         { headers: { accept: "application/json" } },
         options,
+        true,
       );
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const document = await readMonitorJson(response);
@@ -396,7 +409,7 @@ export function isMonitorStatusDocument(value: unknown): value is MonitorStatusD
           typeof item.name !== "string" || !item.name.trim() ||
           (item.staleAfterMs !== undefined && (typeof item.staleAfterMs !== "number" ||
             !Number.isFinite(item.staleAfterMs) || item.staleAfterMs <= 0 || item.staleAfterMs > 24 * 60 * 60_000)) ||
-          !["operational", "degraded", "down", "maintenance", "unknown"].includes(String(item.status)) ||
+          !["operational", "degraded", "down", "maintenance", "unknown", "disabled"].includes(String(item.status)) ||
           !(item.lastCheckedAt === null || (typeof item.lastCheckedAt === "string" && Number.isFinite(Date.parse(item.lastCheckedAt)))) ||
           !(item.latencyMs === null || (typeof item.latencyMs === "number" && Number.isFinite(item.latencyMs) && item.latencyMs >= 0))) return false;
       ids.add(item.id);
@@ -418,8 +431,9 @@ export async function fetchMonitorServices(
     const checked = service.lastCheckedAt ? Date.parse(service.lastCheckedAt) : Number.NaN;
     const uptime24h = service.uptime?.["24h"];
     const staleAfterMs = Math.min(service.staleAfterMs ?? STALE_AFTER_MS, 24 * 60 * 60_000);
-    const stale = !Number.isFinite(checked) || checked > now || now - checked > staleAfterMs;
-    const state: ServiceState = stale ? "unknown" : service.status;
+    const disabled = service.status === "disabled";
+    const stale = !disabled && (!Number.isFinite(checked) || checked > now || now - checked > staleAfterMs);
+    const state: ServiceState = disabled ? "disabled" : stale ? "unknown" : service.status;
     return {
       id: service.id, name: service.name, state,
       url: "https://websocket.centralmacatuba.qzz.io",
@@ -428,14 +442,14 @@ export async function fetchMonitorServices(
       responseTimeMs: service.latencyMs,
       stale,
       ...(uptime24h?.uptime !== undefined ? { uptimePercent: uptime24h.uptime } : {}),
-      ...(stale ? { reason: "amostra de protocolo desatualizada" } : {}),
+      ...(disabled ? { reason: "monitor desativado" } : stale ? { reason: "amostra de protocolo desatualizada" } : {}),
     };
   });
 }
 
-/** Estado geral: o pior estado presente, na ordem down > degraded > unknown > maintenance > operational. */
+/** Estado geral: o pior estado presente, na ordem down > degraded > unknown > maintenance > operational > disabled. */
 export function overallServiceState(services: PublicServiceStatus[]): ServiceState {
-  const priority: ServiceState[] = ["down", "degraded", "unknown", "maintenance", "operational"];
+  const priority: ServiceState[] = ["down", "degraded", "unknown", "maintenance", "operational", "disabled"];
   return priority.find((state) => services.some((service) => service.state === state)) ?? "unknown";
 }
 
