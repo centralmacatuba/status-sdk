@@ -65,7 +65,7 @@
     "@types/node": "^26.6.12",
     "pkg-pr-new": "0.0.95",
     "tsup": "^8.5.0",
-    "typescript": "^5.9.3",
+    "typescript": "^7.1.2",
     "vitest": "^5.1.2"
   }
 }
