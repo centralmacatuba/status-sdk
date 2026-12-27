@@ -1,31 +1,46 @@
 # Central Macatuba - Status
 
-SDK em JavaScript e TypeScript para consultar o estado público dos serviços da Central Macatuba.
+SDK em JavaScript e TypeScript para consultar o estado público dos serviços da Central Macatuba, a partir das fontes de monitoramento já publicadas.
 
-> **Estado:** desenvolvimento inicial. A primeira versão estável (`0.1.0`) ainda não foi publicada; os comandos de instalação abaixo só funcionarão depois dessa publicação.
+> **Estado:** `0.1.0` publicada no npm e no GitHub Packages. É a leitura de status usada pela CLI e pelos bots do Telegram e do Discord da Central Macatuba, com pin exato de versão.
+
+## Projeto e autoria
 
 A Central Macatuba é um projeto independente desenvolvido pelo Desenvolvedor EE (DevEE), sem vínculo com a Prefeitura Municipal de Macatuba.
 
-## O que a SDK faz
-
-Ela lê e agrega o estado **já publicado** pelas fontes oficiais de monitoramento; não sonda os serviços diretamente:
-
-- **Upptime** dos repositórios `centralmacatuba/status` (serviços gerais e Mcraft) e `centralmacatuba/status-host` (HOST), via `.upptimerc.yml` e `history/*.yml` em `raw.githubusercontent.com`;
-- **WebSocket Monitor** (`websocket.centralmacatuba.qzz.io`, com réplica em `centralmacatuba.github.io/websocket-monitor`).
-
-Dado ausente ou inválido é reportado como estado `unknown` com `stale: true` — nunca como indisponibilidade. O frescor é por fonte: o WebSocket Monitor data cada checagem (`checkedAt`) e declara a validade da amostra (`staleAfterMs`), então amostra velha vira `unknown`/`stale`; o Upptime só registra mudança de estado, então o `lastUpdated` dele é exposto como `stateSince` (desde quando está neste estado) e um `up` antigo continua `operational` — idade, sozinha, não desatualiza. Se o workflow do Upptime parar, o estado congela: a vivacidade da fonte se confere à parte (resumo/gráficos diários, Actions). Monitor intencionalmente desligado no WebSocket Monitor é reportado como `disabled`, sem `stale`, e não arrasta o estado geral. Quem decide como apresentar isso é o consumidor.
-
 Esta SDK é separada do [`@centralmacatuba/api`](https://github.com/centralmacatuba/api-sdk), que é o cliente do contrato OpenAPI da API pública: o status não vem da API, e os dois pacotes versionam de forma independente.
 
-## Instalação
+## Fontes de dados
 
-Após a publicação da `0.1.0`:
+A SDK lê e agrega o estado **já publicado** pelas fontes oficiais de monitoramento; ela não sonda os serviços diretamente:
+
+| Fonte | O que publica | Como a SDK lê |
+| --- | --- | --- |
+| Upptime — [`centralmacatuba/status`](https://github.com/centralmacatuba/status) | Serviços gerais e Mcraft | `.upptimerc.yml` e `history/*.yml` em `raw.githubusercontent.com` |
+| Upptime — [`centralmacatuba/status-host`](https://github.com/centralmacatuba/status-host) | Serviços do HOST | Idem |
+| WebSocket Monitor — `websocket.centralmacatuba.qzz.io` | Relays e protocolos Mcraft | `status.json` (réplica em `centralmacatuba.github.io/websocket-monitor`) |
+
+## Semântica dos estados
+
+Cada serviço é normalizado para um `ServiceState`: `operational`, `degraded`, `down`, `maintenance`, `unknown` ou `disabled`.
+
+- Dado ausente ou inválido é reportado como `unknown` com `stale: true` — **nunca como indisponibilidade**.
+- O frescor é por fonte. O WebSocket Monitor data cada checagem (`checkedAt`) e declara a validade da amostra (`staleAfterMs`): amostra velha vira `unknown`/`stale`.
+- O Upptime só registra mudança de estado: o `lastUpdated` dele é exposto como `stateSince` (desde quando o serviço está neste estado), e um `up` antigo continua `operational` — idade, sozinha, não desatualiza. Se o workflow do Upptime parar, o estado congela; a vivacidade da fonte se confere à parte (resumo/gráficos diários, Actions).
+- Monitor intencionalmente desligado no WebSocket Monitor é reportado como `disabled`, sem `stale`, e não arrasta o estado geral.
+- Quem decide como apresentar isso é o consumidor: a SDK não tem logs, não lê variáveis de ambiente e não impõe cache nem notificações.
+
+## Instalação
 
 ```sh
 pnpm add @centralmacatuba/status
 ```
 
-Também será possível usar `npm install @centralmacatuba/status` ou `yarn add @centralmacatuba/status`. O pacote também será publicado no GitHub Packages após a primeira publicação no npm Registry:
+Também funciona com `npm install @centralmacatuba/status` ou `yarn add @centralmacatuba/status`.
+
+### GitHub Packages
+
+O mesmo pacote é publicado no GitHub Packages:
 
 ```ini
 @centralmacatuba:registry=https://npm.pkg.github.com
@@ -63,7 +78,7 @@ Todas as funções de rede aceitam opções com `fetch` injetável, cancelamento
 
 ```ts
 const services = await fetchUpptimeServices("core", {
-  fetch: meuFetch,          // padrão: fetch global
+  fetch: meuFetch,           // padrão: fetch global
   signal: controller.signal, // AbortSignal do chamador
   timeoutMs: 5_000,          // padrão: 10_000 por requisição
   now: Date.now(),           // relógio de referência para o cálculo de stale
@@ -127,6 +142,10 @@ pnpm build
 ```
 
 Veja [CONTRIBUTING.md](CONTRIBUTING.md) e a [política de segurança](SECURITY.md).
+
+## Releases
+
+Publicação via Changesets + Trusted Publishing (OIDC), no npm e no GitHub Packages, a partir da branch `principal`. Mudanças publicáveis entram com changeset; o histórico fica em [CHANGELOG.md](CHANGELOG.md).
 
 ## Licença
 
