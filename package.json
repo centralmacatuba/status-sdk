@@ -63,7 +63,7 @@
   "devDependencies": {
     "@changesets/cli": "^3.1.0",
     "@types/node": "^26.6.12",
-    "pkg-pr-new": "0.0.95",
+    "pkg-pr-new": "0.0.96",
     "tsup": "^8.5.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
