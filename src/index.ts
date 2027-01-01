@@ -2,8 +2,8 @@
  * @centralmacatuba/status
  *
  * Leitura e agregação do estado público dos serviços da Central Macatuba a
- * partir das fontes já publicadas: Upptime (`centralmacatuba/status` e
- * `centralmacatuba/status-host`) e WebSocket Monitor. A SDK não sonda os
+ * partir das fontes já publicadas: Upptime (`central-macatuba/status` e
+ * `central-macatuba/status-host`) e WebSocket Monitor. A SDK não sonda os
  * serviços diretamente; dado ausente ou inválido é reportado como
  * `unknown` (com `stale: true`), nunca como indisponibilidade.
  *
@@ -63,12 +63,12 @@ export interface MonitorFetchOptions extends StatusFetchOptions {
 
 const RAW_BASE = "https://raw.githubusercontent.com";
 const UPPTIME_REPOSITORIES = {
-  core: "centralmacatuba/status",
-  host: "centralmacatuba/status-host",
+  core: "central-macatuba/status",
+  host: "central-macatuba/status-host",
 } as const;
 const DEFAULT_MONITOR_BASE_URLS = [
   "https://websocket.centralmacatuba.qzz.io/data",
-  "https://centralmacatuba.github.io/websocket-monitor/data",
+  "https://central-macatuba.github.io/websocket-monitor/data",
 ];
 const DEFAULT_TIMEOUT_MS = 10_000;
 const STALE_AFTER_MS = 45 * 60_000;
