@@ -16,7 +16,7 @@ const NOW = Date.parse("2026-12-06T12:00:00.000Z");
 
 describe("parseUpptimeSites", () => {
   it("descobre monitores da configuração e ignora entradas comentadas", () => {
-    const sites = parseUpptimeSites(`owner: centralmacatuba
+    const sites = parseUpptimeSites(`owner: central-macatuba
 repo: status
 sites:
   - name: "Site principal"
