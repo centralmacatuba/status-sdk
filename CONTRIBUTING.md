@@ -17,7 +17,7 @@ Para vulnerabilidades, não abra uma issue pública: siga a
 ## Preparando o ambiente
 
 ```bash
-git clone https://github.com/centralmacatuba/status-sdk.git
+git clone https://github.com/central-macatuba/status-sdk.git
 cd status-sdk
 pnpm install --frozen-lockfile
 ```
@@ -36,8 +36,8 @@ Antes de abrir um pull request, rode pelo menos `pnpm typecheck` e `pnpm test`.
 ## Fontes de dados e semântica
 
 A SDK lê apenas documentos públicos já publicados: `.upptimerc.yml` e
-`history/<slug>.yml` dos repositórios `centralmacatuba/status` e
-`centralmacatuba/status-host`, e os documentos JSON do WebSocket Monitor.
+`history/<slug>.yml` dos repositórios `central-macatuba/status` e
+`central-macatuba/status-host`, e os documentos JSON do WebSocket Monitor.
 Ela não sonda os serviços diretamente.
 
 Semântica que não deve regredir:
