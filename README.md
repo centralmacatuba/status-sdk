@@ -8,7 +8,7 @@ SDK em JavaScript e TypeScript para consultar o estado público dos serviços da
 
 A Central Macatuba é um projeto independente desenvolvido pelo Desenvolvedor EE (DevEE), sem vínculo com a Prefeitura Municipal de Macatuba.
 
-Esta SDK é separada do [`@centralmacatuba/api`](https://github.com/centralmacatuba/api-sdk), que é o cliente do contrato OpenAPI da API pública: o status não vem da API, e os dois pacotes versionam de forma independente.
+Esta SDK é separada do [`@centralmacatuba/api`](https://github.com/central-macatuba/api-sdk), que é o cliente do contrato OpenAPI da API pública: o status não vem da API, e os dois pacotes versionam de forma independente.
 
 ## Fontes de dados
 
@@ -16,9 +16,9 @@ A SDK lê e agrega o estado **já publicado** pelas fontes oficiais de monitoram
 
 | Fonte | O que publica | Como a SDK lê |
 | --- | --- | --- |
-| Upptime — [`centralmacatuba/status`](https://github.com/centralmacatuba/status) | Serviços gerais e Mcraft | `.upptimerc.yml` e `history/*.yml` em `raw.githubusercontent.com` |
-| Upptime — [`centralmacatuba/status-host`](https://github.com/centralmacatuba/status-host) | Serviços do HOST | Idem |
-| WebSocket Monitor — `websocket.centralmacatuba.qzz.io` | Relays e protocolos Mcraft | `status.json` (réplica em `centralmacatuba.github.io/websocket-monitor`) |
+| Upptime — [`central-macatuba/status`](https://github.com/central-macatuba/status) | Serviços gerais e Mcraft | `.upptimerc.yml` e `history/*.yml` em `raw.githubusercontent.com` |
+| Upptime — [`central-macatuba/status-host`](https://github.com/central-macatuba/status-host) | Serviços do HOST | Idem |
+| WebSocket Monitor — `websocket.centralmacatuba.qzz.io` | Relays e protocolos Mcraft | `status.json` (réplica em `central-macatuba.github.io/websocket-monitor`) |
 
 ## Semântica dos estados
 
@@ -133,7 +133,7 @@ Cada item de `PublicServiceStatus` traz `id`, `name`, `state`, `url`, `source`, 
 ## Desenvolvimento
 
 ```bash
-git clone https://github.com/centralmacatuba/status-sdk.git
+git clone https://github.com/central-macatuba/status-sdk.git
 cd status-sdk
 pnpm install --frozen-lockfile
 pnpm typecheck
