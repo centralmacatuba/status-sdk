@@ -138,8 +138,8 @@ function upptimeFetch(calls: string[] = []): typeof fetch {
   return vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     calls.push(url);
-    if (url.endsWith("centralmacatuba/status/HEAD/.upptimerc.yml")) return textResponse(CORE_CONFIG);
-    if (url.endsWith("centralmacatuba/status-host/HEAD/.upptimerc.yml")) return textResponse(HOST_CONFIG);
+    if (url.endsWith("central-macatuba/status/HEAD/.upptimerc.yml")) return textResponse(CORE_CONFIG);
+    if (url.endsWith("central-macatuba/status-host/HEAD/.upptimerc.yml")) return textResponse(HOST_CONFIG);
     if (url.includes("/history/principal.yml")) {
       return textResponse("status: up\nresponseTime: 120\nlastUpdated: 2026-12-06T11:59:00.000Z\n");
     }
@@ -256,7 +256,7 @@ describe("WebSocket Monitor", () => {
     const fetchImpl = vi.fn(async (input: RequestInfo | URL) => {
       const url = String(input);
       calls.push(url);
-      if (url.startsWith("https://centralmacatuba.github.io")) {
+      if (url.startsWith("https://central-macatuba.github.io")) {
         return new Response(null, {
           status: 301,
           headers: { location: "https://websocket.centralmacatuba.qzz.io/data/status.json" },
@@ -266,11 +266,11 @@ describe("WebSocket Monitor", () => {
     }) as unknown as typeof fetch;
     const document = await fetchMonitorDocument("status", undefined, {
       fetch: fetchImpl, now: NOW,
-      monitorBaseUrls: ["https://centralmacatuba.github.io/websocket-monitor/data"],
+      monitorBaseUrls: ["https://central-macatuba.github.io/websocket-monitor/data"],
     });
     expect(document).toMatchObject({ schemaVersion: 1 });
     expect(calls).toEqual([
-      "https://centralmacatuba.github.io/websocket-monitor/data/status.json",
+      "https://central-macatuba.github.io/websocket-monitor/data/status.json",
       "https://websocket.centralmacatuba.qzz.io/data/status.json",
     ]);
   });
