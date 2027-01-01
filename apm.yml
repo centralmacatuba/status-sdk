@@ -1,0 +1,6 @@
+name: centralmacatuba-status
+version: 0.1.0
+description: Check whether Central Macatuba public services are up, using the published @centralmacatuba/status SDK over Upptime and the WebSocket Monitor.
+author: Desenvolvedor EE (Dev EE)
+license: MIT
+type: skill
