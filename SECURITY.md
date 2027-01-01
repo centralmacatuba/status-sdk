@@ -6,8 +6,8 @@ desenvolvido por Desenvolvedor EE (DevEE), sem vínculo com a Prefeitura
 Municipal de Macatuba.
 
 A SDK não contém chaves privadas nem acessa rotas administrativas ou privadas:
-ela só lê documentos públicos do Upptime (`centralmacatuba/status` e
-`centralmacatuba/status-host`, via `raw.githubusercontent.com`) e do WebSocket
+ela só lê documentos públicos do Upptime (`central-macatuba/status` e
+`central-macatuba/status-host`, via `raw.githubusercontent.com`) e do WebSocket
 Monitor. URLs injetadas no Upptime por secret nunca são expostas pela SDK.
 
 ## Versões suportadas
@@ -26,7 +26,7 @@ Não abra uma issue pública para relatar uma vulnerabilidade.
 
 Use um destes canais privados:
 
-- [GitHub Security Advisories](https://github.com/centralmacatuba/status-sdk/security/advisories/new)
+- [GitHub Security Advisories](https://github.com/central-macatuba/status-sdk/security/advisories/new)
   (relato privado de vulnerabilidade), ou
 - e-mail para `centralmacatuba@centralmacatuba.qzz.io`, com o assunto
   começando por `[segurança] status-sdk`.
