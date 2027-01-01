@@ -6,11 +6,11 @@
   "author": "Desenvolvedor EE <desenvolvedor.ee@desenvolvedoree.qzz.io> (https://desenvolvedoree.qzz.io)",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/centralmacatuba/status-sdk.git"
+    "url": "git+https://github.com/central-macatuba/status-sdk.git"
   },
-  "homepage": "https://github.com/centralmacatuba/status-sdk#readme",
+  "homepage": "https://github.com/central-macatuba/status-sdk#readme",
   "bugs": {
-    "url": "https://github.com/centralmacatuba/status-sdk/issues"
+    "url": "https://github.com/central-macatuba/status-sdk/issues"
   },
   "keywords": [
     "central-macatuba",
